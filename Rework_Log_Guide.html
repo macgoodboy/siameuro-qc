@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Re-work Log Guide</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #F5F5F5; color: #1A1A1A; padding: 20px; font-size: 13px; line-height: 1.6; }
+
+h1 { font-size: 18px; font-weight: 700; color: #4A148C; margin-bottom: 4px; }
+.subtitle { font-size: 12px; color: #888; margin-bottom: 20px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { padding: 9px 18px; border-radius: 8px 8px 0 0; font-weight: 700; font-size: 12px; cursor: pointer; color: #fff; opacity: 0.6; transition: opacity 0.15s; }
+.tab.active { opacity: 1; }
+.t1 { background: #4A148C; } .t2 { background: #1565C0; } .t3 { background: #2E7D32; }
+
+.panel { background: #fff; border-radius: 0 8px 8px 8px; border: 2px solid #E0E0E0; padding: 20px; display: none; }
+.panel.active { display: block; }
+
+/* Cards */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media(max-width:560px){ .row2 { grid-template-columns: 1fr; } }
+.card { border-radius: 8px; padding: 13px 15px; border-left: 4px solid #ccc; }
+.card h3 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.card ul { padding-left: 15px; font-size: 12px; line-height: 1.8; color: #444; }
+.card p  { font-size: 12px; line-height: 1.7; color: #444; }
+.purple { border-color: #4A148C; background: #EDE7F6; } .purple h3 { color: #4A148C; }
+.blue   { border-color: #1565C0; background: #E3F2FD; } .blue h3   { color: #1565C0; }
+.green  { border-color: #2E7D32; background: #E8F5E9; } .green h3  { color: #2E7D32; }
+.orange { border-color: #E65100; background: #FFF3E0; } .orange h3 { color: #E65100; }
+.red    { border-color: #B71C1C; background: #FFEBEE; } .red h3    { color: #B71C1C; }
+.grey   { border-color: #555;    background: #F5F5F5; } .grey h3   { color: #333; }
+
+/* Steps */
+.steps { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; background: #FAFAFA; border: 1px solid #E8E8E8; border-radius: 6px; }
+.snum { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; margin-top: 1px; }
+.stxt { font-size: 12px; line-height: 1.6; color: #333; }
+.stxt strong { color: #111; }
+.stxt code { font-family: 'Courier New', monospace; font-size: 11px; background: #F0F0F0; padding: 1px 5px; border-radius: 3px; }
+
+.divider { border: none; border-top: 1px solid #EEE; margin: 14px 0; }
+.rule-box { background: #FFEBEE; border-left: 3px solid #B71C1C; border-radius: 0 6px 6px 0; padding: 8px 12px; font-size: 12px; color: #B71C1C; font-weight: 600; margin: 10px 0; }
+.info-box { background: #EDE7F6; border-left: 3px solid #4A148C; border-radius: 0 6px 6px 0; padding: 8px 12px; font-size: 12px; color: #4A148C; margin: 10px 0; }
+.ok-box   { background: #E8F5E9; border-left: 3px solid #2E7D32; border-radius: 0 6px 6px 0; padding: 8px 12px; font-size: 12px; color: #2E7D32; margin: 10px 0; }
+
+/* Code format visual */
+.code-block { background: #1A1A1A; color: #A5D6A7; font-family: 'Courier New', monospace; font-size: 14px; font-weight: 700; padding: 12px 16px; border-radius: 6px; margin: 10px 0; letter-spacing: 1px; }
+.code-parts { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; align-items: flex-start; }
+.cp { display: flex; flex-direction: column; align-items: center; }
+.cp .tok { padding: 6px 12px; border-radius: 6px 6px 0 0; font-family: monospace; font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; }
+.cp .lbl { font-size: 10px; color: #888; text-align: center; margin-top: 4px; max-width: 80px; line-height: 1.3; }
+.sep-tok { font-size: 20px; color: #AAA; padding: 6px 2px; align-self: center; margin-bottom: 20px; }
+
+/* Threshold bar */
+.thresh-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 10px 0; }
+.thresh-item { padding: 10px 12px; border-radius: 6px; text-align: center; font-size: 12px; font-weight: 700; }
+
+/* Col table */
+.col-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+.col-table th { background: #4A148C; color: #fff; padding: 6px 10px; text-align: left; }
+.col-table td { padding: 6px 10px; border-bottom: 1px solid #EEE; vertical-align: top; }
+.col-table tr:nth-child(even) td { background: #FAFAFA; }
+.mono { font-family: 'Courier New', monospace; font-size: 11px; background: #F0F0F0; padding: 1px 5px; border-radius: 3px; }
+.auto-badge { background: #E8F5E9; color: #2E7D32; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+.fill-badge { background: #FFF3E0; color: #E65100; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+.sign-badge { background: #FFEBEE; color: #B71C1C; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>📋 Re-work Log — วิธีใช้และ Code Format</h1>
+<p class="subtitle">SOP-QC-RWK-001 | Siam Euro Co., Ltd. | QC Manager: Mac</p>
+
+<div class="tabs">
+  <div class="tab t1 active" onclick="show(0)">📋 วิธีใช้ Re-work Log</div>
+  <div class="tab t2" onclick="show(1)">🧾 Single Record Form</div>
+  <div class="tab t3" onclick="show(2)">🔑 RWK Code Format</div>
+</div>
+
+<!-- ═══ PANEL 1: Re-work Log ═══ -->
+<div class="panel active" id="p0">
+
+  <div class="row2">
+    <div class="card purple">
+      <h3>📋 Sheet นี้คืออะไร?</h3>
+      <p><strong>Running tracker</strong> — บันทึกทุก Re-work case ตั้งแต่ต้นปี<br>
+      1 แถว = 1 Re-work event<br>
+      ใช้ดูประวัติย้อนหลัง และเช็กว่า batch ไหน re-work บ่อยแค่ไหน</p>
+    </div>
+    <div class="card orange">
+      <h3>⚡ ใช้เมื่อ</h3>
+      <ul>
+        <li>Ben หรือ Director ขอ re-work หลัง QC sign แล้ว</li>
+        <li>ถุงถูกเปิดใหม่หลัง seal ไม่ว่าเหตุผลใด</li>
+        <li>น้ำหนักเปลี่ยนหลังจาก QC record ถูก sign</li>
+      </ul>
+    </div>
+  </div>
+
+  <p style="font-weight:700;font-size:13px;color:#4A148C;margin-bottom:8px">คอลัมน์ทั้งหมด — กรอกอะไร ใครกรอก</p>
+  <table class="col-table">
+    <tr><th>Col</th><th>ชื่อ</th><th>กรอกโดย</th><th>รายละเอียด</th></tr>
+    <tr><td><strong>A</strong></td><td>RWK Code</td><td><span class="fill-badge">Mac กรอก</span></td><td>รหัส Re-work — ดู Panel 3 สำหรับ format</td></tr>
+    <tr><td><strong>B</strong></td><td>Date</td><td><span class="fill-badge">Mac กรอก</span></td><td>วันที่เริ่ม Re-work จริง (DD-MMM-YYYY)</td></tr>
+    <tr><td><strong>C</strong></td><td>Batch ID</td><td><span class="fill-badge">Mac กรอก</span></td><td>รหัส Batch ที่ถูก re-work เช่น <span class="mono">TC-001-NM-004</span></td></tr>
+    <tr><td><strong>D</strong></td><td>Strain</td><td><span class="fill-badge">Mac กรอก</span></td><td>ชื่อ Strain เช่น Tiger Cake, Apple Fritter</td></tr>
+    <tr><td><strong>E</strong></td><td>Ordered By</td><td><span class="fill-badge">Mac กรอก</span></td><td>ใครสั่ง re-work — Ben / Thomas / Mac</td></tr>
+    <tr><td><strong>F</strong></td><td>Reason</td><td><span class="fill-badge">Mac กรอก</span></td><td>เหตุผลกระชับ เช่น "Trim ไม่เรียบ ยังมีใบ"</td></tr>
+    <tr><td><strong>G</strong></td><td>No. Bags</td><td><span class="fill-badge">Ben กรอก</span></td><td>จำนวนถุงที่ re-work รอบนี้</td></tr>
+    <tr><td><strong>H</strong></td><td>Wt BEFORE (g)</td><td><span class="fill-badge">Ben ชั่ง + กรอก</span></td><td>ชั่งก่อนเริ่ม re-work ใส่หน่วย g ไม่ใช่ kg</td></tr>
+    <tr><td><strong>I</strong></td><td>Wt AFTER (g)</td><td><span class="fill-badge">Ben ชั่ง + กรอก</span></td><td>ชั่งหลัง re-work เสร็จ ก่อนส่ง Mac ตรวจ</td></tr>
+    <tr><td><strong>J</strong></td><td>Loss (g)</td><td><span class="auto-badge">AUTO = H-I</span></td><td>คำนวณเอง ไม่ต้องกรอก</td></tr>
+    <tr><td><strong>K</strong></td><td>Loss (%)</td><td><span class="auto-badge">AUTO = J/H</span></td><td>คำนวณเอง ไม่ต้องกรอก</td></tr>
+    <tr><td><strong>L</strong></td><td>Threshold</td><td><span class="auto-badge">AUTO ✅/⚠️/🔴</span></td><td>แสดงสีเขียว/เหลือง/แดงตาม % อัตโนมัติ</td></tr>
+    <tr><td><strong>M</strong></td><td>Waste Desc.</td><td><span class="fill-badge">Ben กรอก</span></td><td>ของเสียที่ตัดออก เช่น "ใบ + ก้าน 15g"</td></tr>
+    <tr><td><strong>N</strong></td><td>Ben Sign</td><td><span class="sign-badge">Ben เซ็น</span></td><td>Ben เซ็นยืนยันก่อนเริ่ม re-work</td></tr>
+    <tr><td><strong>O</strong></td><td>Mac Auth</td><td><span class="sign-badge">Mac เซ็น</span></td><td>Mac อนุมัติก่อนเริ่ม — ถ้ายังไม่เซ็น ห้ามเริ่ม</td></tr>
+    <tr><td><strong>P</strong></td><td>QC Released</td><td><span class="sign-badge">Mac เซ็น</span></td><td>Mac เซ็น release หลังตรวจ — ถ้าว่าง ห้าม dispatch</td></tr>
+  </table>
+
+  <div class="divider"></div>
+
+  <p style="font-weight:700;font-size:13px;color:#4A148C;margin-bottom:8px">Threshold — ดู Col L อัตโนมัติ</p>
+  <div class="thresh-row">
+    <div class="thresh-item" style="background:#E8F5E9;color:#2E7D32">✅ OK<br><small>Loss ≤ 5%<br>ดำเนินการต่อได้</small></div>
+    <div class="thresh-item" style="background:#FFF8E1;color:#F57F17">⚠️ CHECK<br><small>Loss 5-10%<br>Mac ต้องจด root cause</small></div>
+    <div class="thresh-item" style="background:#FFEBEE;color:#B71C1C">🔴 ESCALATE<br><small>Loss &gt; 10%<br>หยุด — แจ้ง Director</small></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p style="font-weight:700;font-size:13px;color:#4A148C;margin-bottom:8px">ขั้นตอนกรอก Re-work Log</p>
+  <div class="steps">
+    <div class="step"><div class="snum" style="background:#4A148C">1</div><div class="stxt"><strong>Ben แจ้ง Mac</strong> ว่าต้องการ re-work — ห้ามเริ่มก่อนแจ้ง</div></div>
+    <div class="step"><div class="snum" style="background:#4A148C">2</div><div class="stxt"><strong>Mac เปิด Re-work Log</strong> → เพิ่มแถวใหม่ → กรอก <strong>A (RWK Code), B (Date), C (Batch), D (Strain), E (Ordered By), F (Reason)</strong></div></div>
+    <div class="step"><div class="snum" style="background:#4A148C">3</div><div class="stxt"><strong>Mac เซ็น Col O</strong> (Mac Auth) ก่อน — ถ้ายังไม่เซ็น Ben ยังทำไม่ได้</div></div>
+    <div class="step"><div class="snum" style="background:#4A148C">4</div><div class="stxt"><strong>Ben ชั่งน้ำหนัก Before</strong> → กรอก <strong>G (จำนวนถุง), H (Wt Before g)</strong> → เซ็น <strong>Col N</strong></div></div>
+    <div class="step"><div class="snum" style="background:#4A148C">5</div><div class="stxt"><strong>ทำ Re-work</strong> — ตัดแต่งหรือแก้ไข</div></div>
+    <div class="step"><div class="snum" style="background:#4A148C">6</div><div class="stxt"><strong>Ben ชั่งน้ำหนัก After</strong> → กรอก <strong>I (Wt After g), M (Waste Desc.)</strong></div></div>
+    <div class="step"><div class="snum" style="background:#4A148C">7</div><div class="stxt"><strong>ดู Col L (Threshold AUTO)</strong> → ถ้า 🔴 ESCALATE ต้องหยุดและแจ้ง Thomas ก่อน</div></div>
+    <div class="step"><div class="snum" style="background:#4A148C">8</div><div class="stxt"><strong>Mac ตรวจสินค้า</strong> → เซ็น <strong>Col P (QC Released)</strong> → ถึงจะ dispatch ได้</div></div>
+  </div>
+
+  <div class="rule-box">🚨 Col O (Mac Auth) และ Col P (QC Released) ต้องมีลายเซ็น Mac ทั้งคู่ — ขาดอันใดอันหนึ่ง batch ยัง hold อยู่</div>
+
+</div>
+
+<!-- ═══ PANEL 2: Single Record Form ═══ -->
+<div class="panel" id="p1">
+
+  <div class="row2">
+    <div class="card blue">
+      <h3>🧾 Sheet นี้คืออะไร?</h3>
+      <p><strong>ฟอร์มพิมพ์ได้ต่อ 1 case</strong> — ใช้แนบกับ batch documentation<br>
+      มี Section A (ก่อน), Section B (หลัง), Section C (QC release)<br>
+      พิมพ์และเก็บเป็น physical record ทุกครั้ง</p>
+    </div>
+    <div class="card orange">
+      <h3>✅ ใช้เมื่อ</h3>
+      <ul>
+        <li>กรอก Re-work Log แล้ว → พิมพ์ฟอร์มนี้แนบไว้ด้วย</li>
+        <li>ต้องการ physical sign จาก Ben + Mac</li>
+        <li>Auditor ขอดู re-work record</li>
+      </ul>
+    </div>
+  </div>
+
+  <p style="font-weight:700;font-size:13px;color:#1565C0;margin-bottom:8px">3 Sections ของฟอร์ม</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="snum" style="background:#E65100">A</div>
+      <div class="stxt">
+        <strong>SECTION A — Before Re-work (กรอกก่อนเริ่ม)</strong><br>
+        Batch ID, Strain, วัน QC เดิม, สั่งโดยใคร, Weight Before (g), จำนวนถุง, เหตุผล<br>
+        <strong style="color:#B71C1C">Ben เซ็น + Mac เซ็น Authorization ก่อนเริ่ม</strong>
+      </div>
+    </div>
+    <div class="step">
+      <div class="snum" style="background:#2E7D32">B</div>
+      <div class="stxt">
+        <strong>SECTION B — After Re-work (กรอกหลังเสร็จ)</strong><br>
+        Weight After (g), Loss (g), Loss (%), Threshold check, Trim Waste description, Comments<br>
+        ถ้า Loss &gt; 10% → หยุดและแจ้ง Director ก่อนดำเนินการต่อ
+      </div>
+    </div>
+    <div class="step">
+      <div class="snum" style="background:#B71C1C">C</div>
+      <div class="stxt">
+        <strong>SECTION C — QC Re-inspection &amp; Release</strong><br>
+        Checklist 5 ข้อ (Pass/Fail) → Mac ตรวจและเซ็น Release → Ben Acknowledged<br>
+        <strong style="color:#B71C1C">ถ้า Mac ยังไม่เซ็น Section C → ห้าม Release batch ออกจาก Production</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p style="font-weight:700;font-size:13px;color:#1565C0;margin-bottom:8px">การกรอก RWK Code ในฟอร์ม</p>
+  <div class="info-box">
+    บรรทัดบนสุดของฟอร์มมีช่อง <strong>"RWK Code: ___"</strong><br>
+    ให้กรอก code เดียวกับที่สร้างใน Re-work Log (Col A) — เพื่อให้ physical form กับ digital log match กัน<br>
+    ตัวอย่าง: <span class="mono">RWK-001-07-MAY-2026-001</span>
+  </div>
+
+</div>
+
+<!-- ═══ PANEL 3: RWK Code Format ═══ -->
+<div class="panel" id="p2">
+
+  <p style="font-weight:700;font-size:13px;color:#2E7D32;margin-bottom:10px">โครงสร้าง RWK Code</p>
+
+  <div class="code-block">RWK – 001 – 07-MAY-2026 – 001</div>
+
+  <div class="code-parts">
+    <div class="cp"><div class="tok" style="background:#4A148C">RWK</div><div class="lbl">Prefix<br>Re-work</div></div>
+    <div class="sep-tok">–</div>
+    <div class="cp"><div class="tok" style="background:#1565C0">001</div><div class="lbl">Ref No.<br>เลขอ้างอิง batch</div></div>
+    <div class="sep-tok">–</div>
+    <div class="cp"><div class="tok" style="background:#E65100">07-MAY-2026</div><div class="lbl">วันที่ทำ Re-work</div></div>
+    <div class="sep-tok">–</div>
+    <div class="cp"><div class="tok" style="background:#2E7D32">001</div><div class="lbl">ลำดับที่<br>วันนั้น</div></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p style="font-weight:700;font-size:13px;color:#2E7D32;margin-bottom:8px">วิธีสร้าง Code ทีละขั้น</p>
+  <div class="steps">
+    <div class="step">
+      <div class="snum" style="background:#4A148C">1</div>
+      <div class="stxt">
+        <strong>Prefix = RWK เสมอ</strong><br>
+        ทุก Re-work case ขึ้นต้นด้วย RWK ไม่มีข้อยกเว้น
+      </div>
+    </div>
+    <div class="step">
+      <div class="snum" style="background:#1565C0">2</div>
+      <div class="stxt">
+        <strong>Ref No. = เลข Batch ที่เกี่ยวข้อง</strong><br>
+        ดูจาก Bag Inventory หรือ Traceability Form<br>
+        เช่น Batch 001 ของ Tiger Cake → ใส่ <code>001</code><br>
+        ถ้า N/A batch → ใช้ running number ของ Re-work เอง เช่น <code>015</code>
+      </div>
+    </div>
+    <div class="step">
+      <div class="snum" style="background:#E65100">3</div>
+      <div class="stxt">
+        <strong>Date = วันที่เริ่มทำ Re-work จริง</strong><br>
+        Format: DD-MMM-YYYY ตัวพิมพ์ใหญ่<br>
+        เช่น <code>07-MAY-2026</code>, <code>02-JUN-2026</code><br>
+        ใช้วันที่ทำ ไม่ใช่วันที่ Mac sign
+      </div>
+    </div>
+    <div class="step">
+      <div class="snum" style="background:#2E7D32">4</div>
+      <div class="stxt">
+        <strong>Ordinal = ลำดับที่ในวันเดียวกัน</strong><br>
+        Re-work แรกของวัน → <code>001</code><br>
+        ถ้าวันนั้นมี Re-work 2 case → <code>001</code> และ <code>002</code><br>
+        Reset ใหม่ทุกวัน
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p style="font-weight:700;font-size:13px;color:#2E7D32;margin-bottom:8px">ตัวอย่าง Code จริง</p>
+
+  <table class="col-table" style="font-size:12px">
+    <tr><th>สถานการณ์</th><th>RWK Code</th><th>อ่านว่า</th></tr>
+    <tr>
+      <td>Re-work Tiger Cake batch 001 วันที่ 7 พ.ค. case แรก</td>
+      <td><span class="mono">RWK-001-07-MAY-2026-001</span></td>
+      <td>Re-work, Batch 001, 7 พ.ค. 2026, case ที่ 1</td>
+    </tr>
+    <tr>
+      <td>Re-work Apple Fritter วันเดียวกัน case ที่สอง</td>
+      <td><span class="mono">RWK-001-07-MAY-2026-002</span></td>
+      <td>Re-work, Batch 001, 7 พ.ค. 2026, case ที่ 2</td>
+    </tr>
+    <tr>
+      <td>Re-work ICC Clear (N/A batch) วันที่ 2 มิ.ย.</td>
+      <td><span class="mono">RWK-NAV-02-JUN-2026-001</span></td>
+      <td>Re-work, N/A batch, 2 มิ.ย. 2026, case ที่ 1</td>
+    </tr>
+    <tr>
+      <td>Re-work Gelato 41 harvest ใหม่ (batch 002)</td>
+      <td><span class="mono">RWK-002-15-JUN-2026-001</span></td>
+      <td>Re-work, Batch 002, 15 มิ.ย. 2026, case ที่ 1</td>
+    </tr>
+  </table>
+
+  <div class="divider"></div>
+
+  <div class="ok-box">
+    ✅ <strong>กฎจำง่าย:</strong> RWK Code ต้องไม่ซ้ำกันเลย — ถ้าเจอ code ซ้ำใน Log แสดงว่า record ผิด ต้องแก้ทันที<br>
+    Mac เป็นคนเดียวที่สร้าง RWK Code — ห้าม Ben หรือ staff คนอื่นสร้างเอง
+  </div>
+
+  <div class="rule-box">
+    🚨 QC sign เดิม (ก่อน Re-work) ถือว่า VOID ทันทีที่เปิด RWK Code<br>
+    ต้องผ่าน QC re-inspection (Section C) และ Mac sign ใหม่ก่อน release เสมอ
+  </div>
+
+</div>
+
+<script>
+function show(i) {
+  document.querySelectorAll('.panel').forEach((p,j) => p.classList.toggle('active', j===i));
+  document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('active', j===i));
+}
+</script>
+</body>
+</html>
